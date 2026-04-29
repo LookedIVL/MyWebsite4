@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Resume | Профессиональный Конструктор</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-site: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --preview-bg: #e2e8f0;
+            --text-dark: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-site);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ЛЕВАЯ ПАНЕЛЬ (РЕДАКТОР) */
+        .editor-panel {
+            width: 450px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .editor-header {
+            padding: 25px;
+            border-bottom: 1px solid #f1f5f9;
+            background: #fff;
+        }
+
+        .editor-header h2 { font-size: 20px; font-weight: 700; color: var(--primary); }
+
+        .form-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .section-box {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .section-box h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; color: #64748b; }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 12px; margin-bottom: 5px; font-weight: 600; color: #475569; }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+        input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .btn-add {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            transition: 0.2s;
+        }
+        .btn-add:hover { background: #e2e8f0; }
+
+        /* ПРАВАЯ ПАНЕЛЬ (ПРЕВЬЮ) */
+        .preview-panel {
+            flex: 1;
+            background: var(--preview-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        .toolbar {
+            width: 794px; /* A4 width */
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* ТЕМЫ ОФОРМЛЕНИЯ */
+        #resume-paper {
+            width: 794px;
+            min-height: 1123px;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 60px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        /* Тема: Minimal */
+        .theme-minimal { font-family: 'Inter', sans-serif; }
+        .theme-minimal .r-header { border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
+        .theme-minimal h1 { font-size: 42px; text-transform: uppercase; font-weight: 800; }
+        .theme-minimal .r-section-title { font-weight: 700; border-bottom: 1px solid #eee; margin: 20px 0 10px; padding-bottom: 5px; }
+
+        /* Тема: Modern (Blue Accent) */
+        .theme-modern { font-family: 'Inter', sans-serif; }
+        .theme-modern .r-header { background: #1e293b; color: #fff; margin: -60px -60px 40px; padding: 60px; }
+        .theme-modern h1 { font-size: 36px; color: #38bdf8; }
+        .theme-modern .r-section-title { color: #0ea5e9; text-transform: uppercase; font-size: 14px; letter-spacing: 2px; border-bottom: 2px solid #0ea5e9; display: inline-block; margin-bottom: 15px; }
+
+        /* Тема: Creative (Serif) */
+        .theme-creative { font-family: 'Playfair Display', serif; }
+        .theme-creative h1 { font-size: 48px; font-style: italic; color: #831843; text-align: center; }
+        .theme-creative .r-contact { text-align: center; border-top: 1px solid #831843; border-bottom: 1px solid #831843; padding: 10px 0; margin: 20px 0; }
+
+        .r-contact { display: flex; gap: 20px; font-size: 14px; color: #64748b; margin-top: 10px; }
+        .r-text { line-height: 1.6; font-size: 14px; }
+        .r-item { margin-bottom: 15px; }
+        .r-item-head { display: flex; justify-content: space-between; font-weight: 700; }
+        .r-item-sub { font-style: italic; color: #64748b; margin-bottom: 5px; }
+
+        @media print {
+            .editor-panel, .toolbar { display: none; }
+            body { background: white; }
+            .preview-panel { padding: 0; overflow: visible; }
+            #resume-paper { box-shadow: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Панель инструментов -->
+    <div class="editor-panel">
+        <div class="editor-header">
+            <h2><i class="fas fa-file-invoice"></i> NEXUS BUILDER</h2>
+        </div>
+        
+        <div class="form-container">
+            <div class="section-box">
+                <h3>Основная информация</h3>
+                <div class="input-group">
+                    <label>Полное имя</label>
+                    <input type="text" id="in-name" placeholder="Ильясов Ильяс" value="Ильясов Ильяс">
+                </div>
+                <div class="input-group">
+                    <label>Должность</label>
+                    <input type="text" id="in-title" placeholder="Frontend Developer" value="Frontend Developer">
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="in-email" placeholder="example@mail.com" value="ilyasov@mail.com">
+                </div>
+                <div class="input-group">
+                    <label>Телефон</label>
+                    <input type="text" id="in-phone" placeholder="+7 (___) ___ __ __" value="+996 700 000 000">
+                </div>
+            </div>
+
+            <div class="section-box">
+                <h3>О себе</h3>
+                <textarea id="in-about" rows="4" placeholder="Кратко о ваших достижениях...">Увлекаюсь разработкой современных веб-приложений и созданием крутых пользовательских интерфейсов.</textarea>
+            </div>
+
+            <div class="section-box">
+                <h3>Опыт работы</h3>
+                <div id="experience-list">
+                    <div class="input-group">
+                        <input type="text" class="in-exp-company" placeholder="Компания" value="Web Studio X">
+                        <input type="text" class="in-exp-role" placeholder="Роль" value="Junior Developer" style="margin-top:5px">
+                        <textarea class="in-exp-desc" placeholder="Описание..." style="margin-top:5px">Разработка сайтов на HTML/CSS и JavaScript.</textarea>
+                    </div>
+                </div>
+                <button class="btn-add" onclick="addExperience()">+ Добавить опыт</button>
+            </div>
+
+            <div class="section-box">
+                <h3>Навыки (через запятую)</h3>
+                <input type="text" id="in-skills" value="HTML5, CSS3, JavaScript, React, Tailwind CSS, Figma">
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель просмотра -->
+    <div class="preview-panel">
+        <div class="toolbar">
+            <div style="display:flex; gap: 10px;">
+                <button class="btn-add" onclick="setTheme('minimal')">Минимализм</button>
+                <button class="btn-add" onclick="setTheme('modern')">Современный</button>
+                <button class="btn-add" onclick="setTheme('creative')">Креативный</button>
+            </div>
+            <button class="btn-add" style="background: var(--primary); color: white;" onclick="window.print()">
+                <i class="fas fa-download"></i> Скачать PDF
+            </button>
+        </div>
+
+        <div id="resume-paper" class="theme-minimal">
+            <div class="r-header">
+                <h1 id="out-name">Ильясов Ильяс</h1>
+                <p id="out-title" style="font-size: 20px; color: var(--primary);">Frontend Developer</p>
+                <div class="r-contact">
+                    <span id="out-email"><i class="fas fa-envelope"></i> ilyasov@mail.com</span>
+                    <span id="out-phone"><i class="fas fa-phone"></i> +996 700 000 000</span>
+                </div>
+            </div>
+
+            <div class="r-section">
+                <div class="r-section-title">О себе</div>
+                <p class="r-text" id="out-about">Увлекаюсь разработкой современных веб-приложений и созданием крутых пользовательских интерфейсов.</p>
+            </div>
+
+            <div class="r-section">
+                <div class="r-section-title">Опыт работы</div>
+                <div id="out-experience">
+                    <!-- Сюда попадет опыт -->
+                </div>
+            </div>
+
+            <div class="r-section">
+                <div class="r-section-title">Профессиональные навыки</div>
+                <p class="r-text" id="out-skills">HTML5, CSS3, JavaScript, React, Tailwind CSS, Figma</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Функция живого обновления
+        function updatePreview() {
+            document.getElementById('out-name').innerText = document.getElementById('in-name').value;
+            document.getElementById('out-title').innerText = document.getElementById('in-title').value;
+            document.getElementById('out-email').innerHTML = `<i class="fas fa-envelope"></i> ${document.getElementById('in-email').value}`;
+            document.getElementById('out-phone').innerHTML = `<i class="fas fa-phone"></i> ${document.getElementById('in-phone').value}`;
+            document.getElementById('out-about').innerText = document.getElementById('in-about').value;
+            document.getElementById('out-skills').innerText = document.getElementById('in-skills').value;
+
+            // Обновление опыта
+            const outExp = document.getElementById('out-experience');
+            outExp.innerHTML = '';
+            const companies = document.querySelectorAll('.in-exp-company');
+            const roles = document.querySelectorAll('.in-exp-role');
+            const descs = document.querySelectorAll('.in-exp-desc');
+
+            companies.forEach((comp, i) => {
+                const item = document.createElement('div');
+                item.className = 'r-item';
+                item.innerHTML = `
+                    <div class="r-item-head">
+                        <span>${comp.value}</span>
+                    </div>
+                    <div class="r-item-sub">${roles[i].value}</div>
+                    <p class="r-text">${descs[i].value}</p>
+                `;
+                outExp.appendChild(item);
+            });
+        }
+
+        // Добавление новых полей опыта
+        function addExperience() {
+            const container = document.getElementById('experience-list');
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            div.style.marginTop = '15px';
+            div.innerHTML = `
+                <input type="text" class="in-exp-company" placeholder="Компания" oninput="updatePreview()">
+                <input type="text" class="in-exp-role" placeholder="Роль" style="margin-top:5px" oninput="updatePreview()">
+                <textarea class="in-exp-desc" placeholder="Описание..." style="margin-top:5px" oninput="updatePreview()"></textarea>
+            `;
+            container.appendChild(div);
+        }
+
+        // Смена тем
+        function setTheme(theme) {
+            const paper = document.getElementById('resume-paper');
+            paper.className = ''; // очистка
+            paper.classList.add('theme-' + theme);
+        }
+
+        // Слушатели событий для всех инпутов
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', updatePreview);
+        });
+
+        // Инициализация при загрузке
+        updatePreview();
+    </script>
+</body>
+</html>
